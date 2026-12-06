@@ -1,0 +1,48 @@
+name: APK yig
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      EXPECTED_SHA256: ef63fb1be1a3988d8aaf6adc800a7c0de8cd1ad06878d423fd77f4735dee0b5b
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: unzip -q bagim-layihe.zip -d layihe
+      - name: Imza acarini gizli yerden qur
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          set -e
+          test -n "$KEYSTORE_BASE64" && test -n "$STORE_PASSWORD" || { echo "XETA: Secrets (KEYSTORE_BASE64, STORE_PASSWORD) elave olunmayib"; exit 1; }
+          # yapisdirilarkən qalmis bosluq/setir kecidlərini təmizləyir
+          printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n\t' | base64 -d > layihe/app/bagim.keystore
+          PASS="$(printf '%s' "$STORE_PASSWORD" | tr -d '\r\n')"
+          printf 'storePassword=%s\n' "$PASS" > layihe/app/signing.properties
+          keytool -list -v -keystore layihe/app/bagim.keystore -storepass "$PASS" -alias bagim | grep -E 'Alias name|SHA256' \
+            || { echo "XETA: acar/parol sehvdir ve ya 'bagim' alias-i yoxdur"; exit 1; }
+      - run: gradle -p layihe assembleRelease --no-daemon
+      - name: APK-nin imzasini yoxla
+        run: |
+          APK=layihe/app/build/outputs/apk/release/app-release.apk
+          test -f "$APK" || { echo "XETA: APK yaranmayib (imzasiz 'unsigned' fayl ola biler)"; exit 1; }
+          TOOL="$(ls -d "$ANDROID_HOME"/build-tools/*/ 2>/dev/null | sort -V | tail -1)apksigner"
+          if [ ! -x "$TOOL" ]; then echo "XEBERDARLIQ: apksigner tapilmadi, imza yoxlanmadi"; exit 0; fi
+          OUT="$("$TOOL" verify --print-certs "$APK")"
+          echo "$OUT" | grep -E 'Signer #1 certificate SHA-256'
+          echo "$OUT" | grep -q "SHA-256 digest: $EXPECTED_SHA256" \
+            || { echo "XETA: APK basqa acarla imzalanib! Quraşdırmayin."; exit 1; }
+          echo "OK: APK evvelki acarla imzalanib"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bagim-apk
+          path: layihe/app/build/outputs/apk/release/app-release.apk
