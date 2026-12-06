@@ -6,7 +6,6 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     env:
-      # Bu, acarin AÇIQ barmaq izidir (gizli deyil). Yeni APK-nin eyni acarla imzalandigini yoxlamaq ucundur.
       EXPECTED_SHA256: ef63fb1be1a3988d8aaf6adc800a7c0de8cd1ad06878d423fd77f4735dee0b5b
     steps:
       - uses: actions/checkout@v4
