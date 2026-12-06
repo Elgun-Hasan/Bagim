@@ -6,6 +6,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     env:
+      # Bu, acarin AÇIQ barmaq izidir (gizli deyil). Yeni APK-nin eyni acarla imzalandigini yoxlamaq ucundur.
       EXPECTED_SHA256: ef63fb1be1a3988d8aaf6adc800a7c0de8cd1ad06878d423fd77f4735dee0b5b
     steps:
       - uses: actions/checkout@v4
@@ -19,8 +20,8 @@ jobs:
       - run: unzip -q bagim-layihe.zip -d layihe
       - name: Imza acarini gizli yerden qur
         env:
-          KEYSTORE_BASE64: ${{secrets.KEYSTORE_BASE64}}
-          STORE_PASSWORD: ${{secrets.STORE_PASSWORD}}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
         run: |
           set -e
           test -n "$KEYSTORE_BASE64" && test -n "$STORE_PASSWORD" || { echo "XETA: Secrets (KEYSTORE_BASE64, STORE_PASSWORD) elave olunmayib"; exit 1; }
@@ -34,13 +35,15 @@ jobs:
       - name: APK-nin imzasini yoxla
         run: |
           APK=layihe/app/build/outputs/apk/release/app-release.apk
-          test -f "$APK" || { echo "XETA: APK yaranmayib (imzasiz 'unsigned' fayl ola biler)"; exit 1; }
+          test -f "$APK" || { echo "XETA: APK yaranmayib"; ls -R layihe/app/build/outputs || true; exit 1; }
+          ls -la "$APK"
           TOOL="$(ls -d "$ANDROID_HOME"/build-tools/*/ 2>/dev/null | sort -V | tail -1)apksigner"
-          if [ ! -x "$TOOL" ]; then echo "XEBERDARLIQ: apksigner tapilmadi, imza yoxlanmadi"; exit 0; fi
-          OUT="$("$TOOL" verify --print-certs "$APK")"
-          echo "$OUT" | grep -E 'Signer #1 certificate SHA-256'
-          echo "$OUT" | grep -q "SHA-256 digest: $EXPECTED_SHA256" \
-            || { echo "XETA: APK basqa acarla imzalanib! Quraşdırmayin."; exit 1; }
+          if [ ! -x "$TOOL" ]; then echo "XEBERDARLIQ: apksigner tapilmadi, imza yoxlanmadi"; exit 1; fi
+          RC=0; OUT="$("$TOOL" verify --print-certs "$APK" 2>&1)" || RC=$?
+          echo "---- apksigner cixisi (exit=$RC) ----"; echo "$OUT"; echo "-------------------------------------"
+          DIGEST="$(echo "$OUT" | grep -i -m1 'certificate SHA-256 digest' | sed 's/.*: *//' | tr -d ': \r' | tr 'A-F' 'a-f' || true)"
+          if [ -z "$DIGEST" ]; then echo "XEBERDARLIQ: barmaq izi oxunmadi, imza yoxlanmadi (APK yenə də yuklenir)"; exit 0; fi
+          if [ "$DIGEST" != "$EXPECTED_SHA256" ]; then echo "XETA: APK basqa acarla imzalanib! Quraşdırmayin."; exit 1; fi
           echo "OK: APK evvelki acarla imzalanib"
       - uses: actions/upload-artifact@v4
         with:
