@@ -19,8 +19,8 @@ jobs:
       - run: unzip -q bagim-layihe.zip -d layihe
       - name: Imza acarini gizli yerden qur
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEYSTORE_BASE64: ${{secrets.KEYSTORE_BASE64}}
+          STORE_PASSWORD: ${{secrets.STORE_PASSWORD}}
         run: |
           set -e
           test -n "$KEYSTORE_BASE64" && test -n "$STORE_PASSWORD" || { echo "XETA: Secrets (KEYSTORE_BASE64, STORE_PASSWORD) elave olunmayib"; exit 1; }
