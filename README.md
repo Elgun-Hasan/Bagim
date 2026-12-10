@@ -11,5 +11,10 @@ Tətbiq Android 9+ versiyalarda işləyir.
   - Qeydlərə daxil edilmiş tarix əsasında təqvimlə baxmaq imkanı;
 
 # Buraxılış qeydləri:
-- Elgun-0611226.1.1 (VersionCode - 2):
-1. İlkin buraxılış
+1. Elgun-0611226.1.1 (VersionCode - 2):
+   - İlkin buraxılış
+2. Elgun-0611226.1.2 (VersionCode - 3):
+   - Tətbiqin funksionallığını artırmaq məqsədilə bir sıra UI dəyişiklikləri edildi;
+   - Bağ xəritəsində düzəlişlər aparıldı;
+   - Pop-up menyu əlavə edildi.
+
