@@ -17,4 +17,9 @@ Tətbiq Android 9+ versiyalarda işləyir.
    - Tətbiqin funksionallığını artırmaq məqsədilə bir sıra UI dəyişiklikləri edildi;
    - Bağ xəritəsində düzəlişlər aparıldı;
    - Pop-up menyu əlavə edildi.
-
+3. Beta-151226.55.99 (VersionCode - 4):
+   - Tətbiqə sahədə görülən "İşlər" funksiyası əlavə olundu. Artıq sahədə görülən işləri də əlavə etmək mümkün olacaq. Təqvimə də müvafiq funksiya əlavə edilib;
+   - Tətbiqdə pop-up menyu üçün semi-transparent blur (yarımşəffaf örtük) dizaynı əlavə edildi;
+   - Xəritədə bir sıra səhvliklər aradan qaldırıldı;
+   - Tətbiq optimizasiya olundu. Bağ xəritəsi hər dəfəsində yenidən oxunmayacaq, əvəzində telefonda keşlənəcək. Beləliklə tətbiq əvvəlkinə nəzərən daha sürətli olacaq;
+   - Tətbiqdə bug'lar aradan qaldırıldı.
